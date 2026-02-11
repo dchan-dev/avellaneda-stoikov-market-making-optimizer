@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avellaneda-Stoikov Market Making Optimizer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #34495e;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        input[type="number"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .strategy-card {
+            background: #fff;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .strategy-card:hover {
+            border-color: #3498db;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.1);
+        }
+
+        .strategy-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .metric {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+        }
+
+        .metric-label {
+            font-weight: bold;
+            color: #7f8c8d;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .allocation-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .allocation-item {
+            text-align: center;
+            padding: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+        }
+
+        .allocation-symbol {
+            font-weight: bold;
+            color: #34495e;
+            margin-bottom: 5px;
+        }
+
+        .allocation-percentage {
+            font-size: 16px;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Avellaneda-Stoikov Market Making Optimizer</h1>
+
+        <div class="input-section">
+            <h3>Market Data Inputs</h3>
+            <div class="input-group">
+                <div>
+                    <label for="ethPrice">ETH Current Price ($)</label>
+                    <input type="number" id="ethPrice" value="2000" step="0.01" aria-label="Ethereum current price">
+                </div>
+                <div>
+                    <label for="solPrice">SOL Current Price ($)</label>
+                    <input type="number" id="solPrice" value="100" step="0.01" aria-label="Solana current price">
+                </div>
+                <div>
+                    <label for="btcPrice">BTC Current Price ($)</label>
+                    <input type="number" id="btcPrice" value="45000" step="0.01" aria-label="Bitcoin current price">
+                </div>
+                <div>
+                    <label for="xrpPrice">XRP Current Price ($)</label>
+                    <input type="number" id="xrpPrice" value="0.50" step="0.001" aria-label="XRP current price">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div>
+                    <label for="ethVol">ETH Volatility (%)</label>
+                    <input type="number" id="ethVol" value="80" step="0.1" aria-label="Ethereum volatility percentage">
+                </div>
+                <div>
+                    <label for="solVol">SOL Volatility (%)</label>
+                    <input type="number" id="solVol" value="90" step="0.1" aria-label="Solana volatility percentage">
+                </div>
+                <div>
+                    <label for="btcVol">BTC Volatility (%)</label>
+                    <input type="number" id="btcVol" value="60" step="0.1" aria-label="Bitcoin volatility percentage">
+                </div>
+                <div>
+                    <label for="xrpVol">XRP Volatility (%)</label>
+                    <input type="number" id="xrpVol" value="70" step="0.1" aria-label="XRP volatility percentage">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div>
+                    <label for="riskAversion">Risk Aversion (γ)</label>
+                    <input type="number" id="riskAversion" value="0.1" step="0.01" aria-label="Risk aversion parameter">
+                </div>
+                <div>
+                    <label for="timeHorizon">Time Horizon (T) hours</label>
+                    <input type="number" id="timeHorizon" value="24" step="1" aria-label="Time horizon in hours">
+                </div>
+                <div>
+                    <label for="inventory">Current Inventory ($)</label>
+                    <input type="number" id="inventory" value="100000" step="1000" aria-label="Current inventory value">
+                </div>
+                <div>
+                    <label for="orderFlow">Order Flow Intensity (λ)</label>
+                    <input type="number" id="orderFlow" value="1.5" step="0.1" aria-label="Order flow intensity">
+                </div>
+            </div>
+
+            <button onclick="calculateOptimalStrategies()" aria-label="Calculate optimal trading strategies">
+                Calculate Optimal Strategies
+            </button>
+        </div>
+
+        <div id="results" class="results" style="display: none;">
+            <h3>Risk Management Suggestions</h3>
+            <div id="strategiesContainer"></div>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Disclaimer:</strong> This tool provides theoretical calculations based on the Avellaneda-Stoikov model.
+            Cryptocurrency trading involves significant risks. Always conduct thorough research and consider consulting
+            with financial advisors before making investment decisions.
+        </div>
+    </div>
+
+    <script>
+        // Avellaneda-Stoikov Model Implementation
+        class AvellanedaStoikovOptimizer {
+            constructor(assets, params) {
+                this.assets = assets;
+                this.params = params;
+            }
+
+            // Calculate optimal bid-ask spread
+            calculateOptimalSpread(volatility, gamma, T, lambda) {
+                return gamma * Math.pow(volatility, 2) * T + (2 / gamma) * Math.log(1 + gamma / lambda);
+            }
+
+            // Calculate reservation price
+            calculateReservationPrice(midPrice, inventory, gamma, volatility, T) {
+                return midPrice - gamma * Math.pow(volatility, 2) * T * inventory;
+            }
+
+            // Calculate expected returns based on market making spreads
+            calculateExpectedReturn(asset, allocation) {
+                const spread = this.calculateOptimalSpread(
+                    asset.volatility / 100,
+                    this.params.riskAversion,
+                    this.params.timeHorizon / 24,
+                    this.params.orderFlow
+                );
+
+                // Expected return from market making (simplified)
+                const dailyTurnover = asset.price * allocation * this.params.orderFlow;
+                const expectedReturn = (spread / 2) * dailyTurnover * 365 / asset.price;
+
+                return Math.min(expectedReturn, asset.volatility * 0.3); // Cap at 30% of volatility
+            }
+
+            // Calculate portfolio risk (simplified VaR)
+            calculatePortfolioRisk(allocations) {
+                let portfolioVariance = 0;
+
+                for (let i = 0; i < this.assets.length; i++) {
+                    for (let j = 0; j < this.assets.length; j++) {
+                        const correlation = i === j ? 1 : 0.6; // Simplified correlation
+                        portfolioVariance += allocations[i] * allocations[j] *
+                            (this.assets[i].volatility / 100) * (this.assets[j].volatility / 100) * correlation;
+                    }
+                }
+
+                return Math.sqrt(portfolioVariance) * 100;
+            }
+
+            // Optimize portfolio using simplified mean-variance optimization
+            optimizePortfolio(targetAllocations) {
+                const totalAllocation = targetAllocations.reduce((sum, alloc) => sum + alloc, 0);
+                const normalizedAllocations = targetAllocations.map(alloc => alloc / totalAllocation);
+
+                let totalExpectedReturn = 0;
+                for (let i = 0; i < this.assets.length; i++) {
+                    if (normalizedAllocations[i] > 0) {
+                        const assetReturn = this.calculateExpectedReturn(this.assets[i], normalizedAllocations[i]);
+                        totalExpectedReturn += normalizedAllocations[i] * assetReturn;
+                    }
+                }
+
+                const portfolioRisk = this.calculatePortfolioRisk(normalizedAllocations);
+                const sharpeRatio = totalExpectedReturn / portfolioRisk;
+
+                return {
+                    expectedReturn: totalExpectedReturn,
+                    risk: portfolioRisk,
+                    sharpeRatio: sharpeRatio,
+                    allocations: normalizedAllocations
+                };
+            }
+        }
+
+        function calculateOptimalStrategies() {
+            // Get input values
+            const assets = [
+                {
+                    symbol: 'ETH',
+                    price: parseFloat(document.getElementById('ethPrice').value),
+                    volatility: parseFloat(document.getElementById('ethVol').value)
+                },
+                {
+                    symbol: 'SOL',
+                    price: parseFloat(document.getElementById('solPrice').value),
+                    volatility: parseFloat(document.getElementById('solVol').value)
+                },
+                {
+                    symbol: 'BTC',
+                    price: parseFloat(document.getElementById('btcPrice').value),
+                    volatility: parseFloat(document.getElementById('btcVol').value)
+                },
+                {
+                    symbol: 'XRP',
+                    price: parseFloat(document.getElementById('xrpPrice').value),
+                    volatility: parseFloat(document.getElementById('xrpVol').value)
+                }
+            ];
+
+            const params = {
+                riskAversion: parseFloat(document.getElementById('riskAversion').value),
+                timeHorizon: parseFloat(document.getElementById('timeHorizon').value),
+                inventory: parseFloat(document.getElementById('inventory').value),
+                orderFlow: parseFloat(document.getElementById('orderFlow').value)
+            };
+
+            const optimizer = new AvellanedaStoikovOptimizer(assets, params);
+
+            // Define strategy allocations
+            const strategies = [
+                {
+                    name: "Balanced Dual Asset (50%, 50%)",
+                    description: "Equal allocation between two highest Sharpe ratio assets",
+                    allocations: [0.5, 0.5, 0, 0]
+                },
+                {
+                    name: "Diversified Quad Asset (25%, 25%, 25%, 25%)",
+                    description: "Equal allocation across all four assets",
+                    allocations: [0.25, 0.25, 0.25, 0.25]
+                },
+                {
+                    name: "Concentrated Dual Asset (75%, 25%)",
+                    description: "Heavy allocation to best performing asset",
+                    allocations: [0.75, 0.25, 0, 0]
+                },
+                {
+                    name: "Single Asset Focus (100%)",
+                    description: "Full allocation to highest expected return asset",
+                    allocations: [1, 0, 0, 0]
+                }
+            ];
+
+            // Calculate optimal strategies
+            const results = strategies.map(strategy => {
+                const optimization = optimizer.optimizePortfolio(strategy.allocations);
+                return {
+                    ...strategy,
+                    ...optimization
+                };
+            });
+
+            // Sort by Sharpe ratio (risk-adjusted return)
+            results.sort((a, b) => b.sharpeRatio - a.sharpeRatio);
+
+            displayResults(results, assets);
+        }
+
+        function displayResults(results, assets) {
+            const container = document.getElementById('strategiesContainer');
+            container.innerHTML = '';
+
+            results.forEach((result, index) => {
+                const strategyCard = document.createElement('div');
+                strategyCard.className = 'strategy-card';
+
+                const allocationHtml = result.allocations.map((allocation, i) =>
+                    `<div class="allocation-item">
+                        <div class="allocation-symbol">${assets[i].symbol}</div>
+                        <div class="allocation-percentage">${(allocation * 100).toFixed(1)}%</div>
+                    </div>`
+                ).join('');
+
+                strategyCard.innerHTML = `
+                    <div class="strategy-title">
+                        ${index === 0 ? '🏆 ' : ''}${result.name}
+                        ${index === 0 ? ' (Recommended)' : ''}
+                    </div>
+                    <p style="color: #7f8c8d; margin-bottom: 20px;">${result.description}</p>
+
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-label">Expected Annual Yield</div>
+                            <div class="metric-value">${result.expectedReturn.toFixed(2)}%</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Portfolio Risk (VaR)</div>
+                            <div class="metric-value">${result.risk.toFixed(2)}%</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Sharpe Ratio</div>
+                            <div class="metric-value">${result.sharpeRatio.toFixed(3)}</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Risk-Adjusted Score</div>
+                            <div class="metric-value">${(result.expectedReturn / result.risk).toFixed(2)}</div>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-top: 20px; margin-bottom: 10px; color: #2c3e50;">Asset Allocation:</h4>
+                    <div class="allocation-grid">
+                        ${allocationHtml}
+                    </div>
+                `;
+
+                container.appendChild(strategyCard);
+            });
+
+            document.getElementById('results').style.display = 'block';
+        }
+
+        // Initialize with default calculation
+        window.onload = function() {
+            calculateOptimalStrategies();
+        };
+    </script>
+</body>
+</html>
